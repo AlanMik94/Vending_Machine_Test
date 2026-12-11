@@ -1,14 +1,32 @@
-"""Product model for the vending machine."""
+"""Products sold by the vending machine.
 
-from dataclasses import dataclass
+All prices are expressed as whole cents (``int``), never as floats.
+"""
+
+from enum import Enum
 
 
-@dataclass(frozen=True)
-class Product:
-    """An immutable product sold by the vending machine.
+class Product(Enum):
+    """A product the vending machine sells.
 
-    The price is stored in integer cents to avoid floating-point errors.
+    Each member's value is a ``(display_name, price)`` tuple, where
+    ``price`` is in whole cents.
     """
 
-    name: str
-    price: int
+    COLA = ("Cola", 125)
+    DIET_COLA = ("Diet Cola", 125)
+    WATER = ("Water", 100)
+    ORANGE_JUICE = ("Orange Juice", 150)
+    CHIPS = ("Chips", 100)
+    CANDY_BAR = ("Candy Bar", 75)
+    GUM = ("Gum", 50)
+
+    @property
+    def display_name(self) -> str:
+        """Human-readable name of the product."""
+        return self.value[0]
+
+    @property
+    def price(self) -> int:
+        """Price of the product in whole cents."""
+        return self.value[1]
