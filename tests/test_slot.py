@@ -5,7 +5,7 @@ from vending_machine import Product, Slot
 
 @pytest.fixture
 def product() -> Product:
-    return Product(name="Cola", price=150)
+    return Product.COLA
 
 
 def test_slot_holds_product_reference_and_quantity(product):
