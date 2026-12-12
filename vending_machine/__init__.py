@@ -1,5 +1,6 @@
 """Vending machine package."""
 
+from vending_machine.menu_option import MenuOption
 from vending_machine.product import Product
 from vending_machine.purchase_result import (
     InsufficientFunds,
@@ -11,6 +12,7 @@ from vending_machine.slot import Slot
 
 __all__ = [
     "InsufficientFunds",
+    "MenuOption",
     "OutOfStock",
     "Product",
     "PurchaseResult",
