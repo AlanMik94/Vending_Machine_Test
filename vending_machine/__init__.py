@@ -9,6 +9,7 @@ from vending_machine.purchase_result import (
     Success,
 )
 from vending_machine.slot import Slot
+from vending_machine.vending_machine import VendingMachine
 
 __all__ = [
     "InsufficientFunds",
@@ -18,4 +19,5 @@ __all__ = [
     "PurchaseResult",
     "Slot",
     "Success",
+    "VendingMachine",
 ]
