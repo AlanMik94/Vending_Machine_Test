@@ -1,42 +1,41 @@
-"""Vending machine that manages product slots and purchase operations."""
+"""Vending machine balance management.
 
-from vending_machine.product import Product
-from vending_machine.purchase_result import InsufficientFunds, OutOfStock, PurchaseResult, Success
-from vending_machine.slot import Slot
+All prices and amounts are expressed as whole cents (``int``), never as floats.
+"""
 
 
 class VendingMachine:
-    """A vending machine that sells products from stocked slots.
+    """A vending machine that manages inserted money as balance.
 
-    The machine is initialised with one slot per product, each starting
-    with a quantity of 5.
+    The internal balance is stored as an ``int`` representing whole cents.
     """
 
-    STARTING_QUANTITY = 5
-
     def __init__(self) -> None:
-        self._slots: dict[Product, Slot] = {
-            product: Slot(product=product, quantity=self.STARTING_QUANTITY)
-            for product in Product
-        }
+        """Initialize the vending machine with a balance of zero."""
+        self._balance = 0
 
-    def purchase(self, product: Product, balance: int) -> PurchaseResult:
-        """Attempt to purchase *product* given *balance* cents inserted.
+    @property
+    def balance(self) -> int:
+        """Current balance in whole cents."""
+        return self._balance
 
-        Returns
-        -------
-        PurchaseResult
-            ``Success`` on success, ``OutOfStock`` when the slot is empty,
-            or ``InsufficientFunds`` when *balance* is below the product price.
+    def insert_money(self, amount: int) -> None:
+        """Add ``amount`` to the balance.
+
+        Raises:
+            ValueError: If ``amount`` is negative.
         """
-        slot = self._slots[product]
+        if amount < 0:
+            raise ValueError("amount must not be negative")
+        if amount > 0:
+            self._balance += amount
 
-        if not slot.is_in_stock:
-            return OutOfStock(product=product)
+    def collect_change(self) -> int:
+        """Return the current balance and reset it to zero.
 
-        if balance < product.price:
-            return InsufficientFunds(product=product, inserted=balance)
-
-        slot.decrement_quantity()
-        change = balance - product.price
-        return Success(product=product, change=change)
+        Returns:
+            The balance before resetting, in whole cents.
+        """
+        current_balance = self._balance
+        self._balance = 0
+        return current_balance
