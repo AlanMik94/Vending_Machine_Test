@@ -1,33 +1,41 @@
-"""VendingMachine model."""
+"""Vending machine balance management.
 
-from typing import List
-
-from vending_machine.product import Product
-from vending_machine.slot import Slot
-
-
-DEFAULT_INITIAL_QUANTITY = 10
+All prices and amounts are expressed as whole cents (``int``), never as floats.
+"""
 
 
 class VendingMachine:
-    """A vending machine that holds one Slot per Product."""
+    """A vending machine that manages inserted money as balance.
 
-    def __init__(self, initial_quantity: int = DEFAULT_INITIAL_QUANTITY) -> None:
-        """Create a new VendingMachine and load its inventory.
+    The internal balance is stored as an ``int`` representing whole cents.
+    """
 
-        One Slot is created for each Product in the Product enum.
-        Each slot starts with *initial_quantity* items.
+    def __init__(self) -> None:
+        """Initialize the vending machine with a balance of zero."""
+        self._balance = 0
+
+    @property
+    def balance(self) -> int:
+        """Current balance in whole cents."""
+        return self._balance
+
+    def insert_money(self, amount: int) -> None:
+        """Add ``amount`` to the balance.
+
+        Raises:
+            ValueError: If ``amount`` is negative.
         """
-        self._slots: List[Slot] = [
-            Slot(product=product, quantity=initial_quantity)
-            for product in Product
-        ]
+        if amount < 0:
+            raise ValueError("amount must not be negative")
+        if amount > 0:
+            self._balance += amount
 
-    def get_slots(self) -> List[Slot]:
-        """Return a **defensive copy** of the internal slot list.
+    def collect_change(self) -> int:
+        """Return the current balance and reset it to zero.
 
-        Callers receive a new list object so mutating the returned list
-        (e.g. ``append``, ``pop``, ``__setitem__``) cannot affect the
-        machine's internal inventory.
+        Returns:
+            The balance before resetting, in whole cents.
         """
-        return list(self._slots)
+        current_balance = self._balance
+        self._balance = 0
+        return current_balance
