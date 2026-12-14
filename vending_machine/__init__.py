@@ -10,6 +10,7 @@ from vending_machine.purchase_result import (
     PurchaseResult,
     Success,
 )
+from vending_machine.main import VendingMachineApp, main
 from vending_machine.slot import Slot
 from vending_machine.vending_machine import VendingMachine
 
