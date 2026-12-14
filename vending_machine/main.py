@@ -4,6 +4,7 @@ import sys
 from typing import Optional
 
 from vending_machine.menu_option import MenuOption
+from vending_machine.vending_machine import VendingMachine
 
 
 class VendingMachineApp:
@@ -17,11 +18,12 @@ class VendingMachineApp:
         """
         self._input_reader = input_reader if input_reader is not None else sys.stdin
         self._balance: int = 0
+        self._machine = VendingMachine()
 
     @property
     def balance(self) -> int:
         """Current inserted money in cents."""
-        return self._balance
+        return self._machine.balance
 
     def handle_cancel(self) -> int:
         """Return the remaining balance as change and reset it to zero.
@@ -29,9 +31,7 @@ class VendingMachineApp:
         Returns:
             The current balance in cents.
         """
-        change = self._balance
-        self._balance = 0
-        return change
+        return self._machine.collect_change()
 
     def run(self) -> None:
         """Run the main menu loop until the user selects EXIT.
