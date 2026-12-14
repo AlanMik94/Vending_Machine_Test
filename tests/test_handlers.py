@@ -1,6 +1,10 @@
 import pytest
 from vending_machine.handlers import handle_insert_money, handle_check_balance
 from vending_machine.vending_machine import VendingMachine
+from vending_machine.slot import Slot
+from vending_machine.product import Product
+from vending_machine.purchase_result import Success, InsufficientFunds, OutOfStock
+from vending_machine.handlers import handle_purchase
 
 
 class TestHandleInsertMoney:
@@ -70,3 +74,45 @@ class TestHandleCheckBalance:
         machine = VendingMachine()
         machine.insert_money(100000)
         assert handle_check_balance(machine) == "Balance: $1000.00"
+
+
+class TestHandlePurchase:
+    """Tests for handle_purchase."""
+
+    def test_handle_purchase_success(self, capfd):
+        machine = VendingMachine()
+        machine.add_slot(Slot(Product.CHIPS, 5))
+        machine.insert_money(150)
+        result = handle_purchase(machine, Product.CHIPS)
+        assert isinstance(result, Success)
+        assert result.product == Product.CHIPS
+        assert result.change == 150
+        captured = capfd.readouterr()
+        assert "Vended Chips" in captured.out
+        assert "Change: $1.50" in captured.out
+
+    def test_handle_purchase_insufficient_funds(self, capfd):
+        machine = VendingMachine()
+        machine.add_slot(Slot(Product.COLA, 5))
+        machine.insert_money(100)
+        result = handle_purchase(machine, Product.COLA)
+        assert isinstance(result, InsufficientFunds)
+        assert result.shortfall == 25
+        captured = capfd.readouterr()
+        assert "Not enough money for Cola" in captured.out
+        assert "Shortfall: $0.25" in captured.out
+
+    def test_handle_purchase_out_of_stock(self, capfd):
+        machine = VendingMachine()
+        machine.add_slot(Slot(Product.GUM, 0))
+        result = handle_purchase(machine, Product.GUM)
+        assert isinstance(result, OutOfStock)
+        captured = capfd.readouterr()
+        assert "Gum is out of stock." in captured.out
+
+    def test_handle_purchase_no_slot(self, capfd):
+        machine = VendingMachine()
+        result = handle_purchase(machine, Product.COLA)
+        assert isinstance(result, OutOfStock)
+        captured = capfd.readouterr()
+        assert "Cola is out of stock." in captured.out
