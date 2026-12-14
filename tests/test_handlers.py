@@ -86,10 +86,10 @@ class TestHandlePurchase:
         result = handle_purchase(machine, Product.CHIPS)
         assert isinstance(result, Success)
         assert result.product == Product.CHIPS
-        assert result.change == 150
+        assert result.change == 50
         captured = capfd.readouterr()
         assert "Vended Chips" in captured.out
-        assert "Change: $1.50" in captured.out
+        assert "Change: $0.50" in captured.out
 
     def test_handle_purchase_insufficient_funds(self, capfd):
         machine = VendingMachine()

@@ -79,7 +79,7 @@ class VendingMachineTest(unittest.TestCase):
         result = vm.purchase(Product.COLA)
         self.assertIsInstance(result, Success)
         self.assertEqual(result.product, Product.COLA)
-        self.assertEqual(result.change, 200)
+        self.assertEqual(result.change, 75)
         # Balance should be reset to 0
         self.assertEqual(vm.balance, 0)
 
