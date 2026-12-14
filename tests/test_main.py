@@ -11,7 +11,7 @@ class TestHandleCancel(unittest.TestCase):
     def test_returns_balance_and_resets_to_zero(self):
         reader = io.StringIO()
         app = VendingMachineApp(input_reader=reader)
-        app._balance = 500
+        app._machine.insert_money(500)
         change = app.handle_cancel()
         self.assertEqual(change, 500)
         self.assertEqual(app.balance, 0)
