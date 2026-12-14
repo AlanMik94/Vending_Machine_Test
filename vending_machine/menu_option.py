@@ -2,6 +2,7 @@
 
 from enum import Enum
 
+from vending_machine.money import format_cents
 from vending_machine.product import Product
 from vending_machine.slot import Slot
 
@@ -80,8 +81,7 @@ def display_products(slots: dict[Product, Slot]) -> str:
             stock_status = "Out of Stock"
         else:
             stock_status = "In Stock" if slot.is_in_stock else "Out of Stock"
-        price_dollars = product.price / 100
-        price_str = f"${price_dollars:.2f}"
+        price_str = f"${format_cents(product.price)}"
         line = f"{i:>{col_num}}  {product.display_name:<{col_name}}  {price_str:>{col_price}}  {stock_status:<{col_stock}}"
         lines.append(line)
 
