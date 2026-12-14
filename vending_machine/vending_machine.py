@@ -1,42 +1,41 @@
-"""Vending machine core model."""
+"""Vending machine balance management.
 
-from vending_machine.product import Product
-from vending_machine.slot import Slot
+All prices and amounts are expressed as whole cents (``int``), never as floats.
+"""
 
 
 class VendingMachine:
-    """A vending machine that tracks inserted money and product slots.
+    """A vending machine that manages inserted money as balance.
 
-    Attributes:
-        balance: Current amount of money inserted, in whole cents.
-        slots: Mapping from each product to its slot (quantity tracked there).
+    The internal balance is stored as an ``int`` representing whole cents.
     """
 
     def __init__(self) -> None:
-        """Initialize a vending machine with default slot quantities."""
-        self.balance: int = 0
-        self.slots: dict[Product, Slot] = {
-            product: Slot(product=product, quantity=5)
-            for product in Product
-        }
+        """Initialize the vending machine with a balance of zero."""
+        self._balance = 0
+
+    @property
+    def balance(self) -> int:
+        """Current balance in whole cents."""
+        return self._balance
 
     def insert_money(self, amount: int) -> None:
-        """Add *amount* (in cents) to the machine's balance.
-
-        Args:
-            amount: Positive integer amount to add.
+        """Add ``amount`` to the balance.
 
         Raises:
-            ValueError: If *amount* is not positive.
+            ValueError: If ``amount`` is negative.
         """
-        if amount <= 0:
-            raise ValueError("amount must be positive")
-        self.balance += amount
+        if amount < 0:
+            raise ValueError("amount must not be negative")
+        if amount > 0:
+            self._balance += amount
 
-    def get_balance(self) -> int:
-        """Return the current balance in cents.
+    def collect_change(self) -> int:
+        """Return the current balance and reset it to zero.
 
         Returns:
-            Current balance as an integer number of cents.
+            The balance before resetting, in whole cents.
         """
-        return self.balance
+        current_balance = self._balance
+        self._balance = 0
+        return current_balance
