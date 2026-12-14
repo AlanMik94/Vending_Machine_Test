@@ -39,3 +39,18 @@ class VendingMachine:
         current_balance = self._balance
         self._balance = 0
         return current_balance
+
+
+def format_cents(cents: int) -> str:
+    """Return a dollar-formatted string from whole cents.
+
+    Examples:
+        >>> format_cents(125)
+        '$1.25'
+        >>> format_cents(0)
+        '$0.00'
+        >>> format_cents(200)
+        '$2.00'
+    """
+    dollars, remaining_cents = divmod(cents, 100)
+    return f"${dollars}.{remaining_cents:02d}"
