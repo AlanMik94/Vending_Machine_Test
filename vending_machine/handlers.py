@@ -1,5 +1,6 @@
 """Handlers for vending machine menu options."""
 
+from vending_machine.money import format_cents
 from vending_machine.vending_machine import VendingMachine
 
 _MAX_INSERT_CENTS = 100_000  # $1,000
@@ -42,5 +43,4 @@ def handle_check_balance(machine: VendingMachine) -> str:
     Returns:
         A string like ``"Balance: $1.25"``.
     """
-    dollars, cents = divmod(machine.get_balance(), 100)
-    return f"Balance: ${dollars}.{cents:02d}"
+    return f"Balance: ${format_cents(machine.balance)}"

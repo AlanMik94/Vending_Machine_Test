@@ -3,6 +3,7 @@
 from vending_machine.handlers import handle_check_balance, handle_insert_money
 from vending_machine.menu_option import MenuOption
 from vending_machine.menu_option import display_products
+from vending_machine.money import format_cents
 from vending_machine.product import Product
 from vending_machine.purchase_result import (
     InsufficientFunds,
@@ -23,4 +24,5 @@ __all__ = [
     "Slot",
     "Success",
     "VendingMachine",
+    "format_cents",
 ]
