@@ -8,6 +8,7 @@ from vending_machine.purchase_result import (
     PurchaseResult,
     Success,
 )
+from vending_machine.main import VendingMachineApp, main
 from vending_machine.slot import Slot
 
 __all__ = [
@@ -18,4 +19,6 @@ __all__ = [
     "PurchaseResult",
     "Slot",
     "Success",
+    "VendingMachineApp",
+    "main",
 ]
