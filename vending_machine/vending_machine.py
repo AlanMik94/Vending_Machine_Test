@@ -3,6 +3,15 @@
 All prices and amounts are expressed as whole cents (``int``), never as floats.
 """
 
+from vending_machine.product import Product
+from vending_machine.purchase_result import (
+    InsufficientFunds,
+    OutOfStock,
+    PurchaseResult,
+    Success,
+)
+from vending_machine.slot import Slot
+
 
 class VendingMachine:
     """A vending machine that manages inserted money as balance.
@@ -13,6 +22,7 @@ class VendingMachine:
     def __init__(self) -> None:
         """Initialize the vending machine with a balance of zero."""
         self._balance = 0
+        self._slots: dict[Product, Slot] = {}
 
     @property
     def balance(self) -> int:
@@ -39,6 +49,31 @@ class VendingMachine:
         current_balance = self._balance
         self._balance = 0
         return current_balance
+
+    def add_slot(self, slot: Slot) -> None:
+        """Register a slot for the given product."""
+        self._slots[slot.product] = slot
+
+    def purchase(self, product: Product) -> PurchaseResult:
+        """Attempt to purchase a product.
+
+        Returns a PurchaseResult variant:
+        - Success with change if the product is in stock and the balance covers the price.
+        - InsufficientFunds if the balance is less than the product's price.
+        - OutOfStock if the product has no slot or the slot is empty.
+        """
+        slot = self._slots.get(product)
+        if slot is None or not slot.is_in_stock:
+            return OutOfStock(product)
+
+        if self._balance < product.price:
+            return InsufficientFunds(product, self._balance)
+
+        # Successful purchase
+        slot.decrement_quantity()
+        change = self._balance
+        self._balance = 0
+        return Success(product, change)
 
 
 def format_cents(cents: int) -> str:
