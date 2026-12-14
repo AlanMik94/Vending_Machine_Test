@@ -7,6 +7,7 @@ EXPECTED = {
     "INSERT_MONEY": (2, "Insert money"),
     "SELECT_PRODUCT": (3, "Select product"),
     "CANCEL": (4, "Cancel and return money"),
+    "CHECK_BALANCE": (5, "Check balance"),
     "EXIT": (0, "Exit"),
 }
 
@@ -14,7 +15,7 @@ EXPECTED = {
 class MenuOptionTest(unittest.TestCase):
     def test_has_exactly_expected_members(self):
         self.assertEqual([member.name for member in MenuOption], list(EXPECTED))
-        self.assertEqual(len(MenuOption.__members__), 5)
+        self.assertEqual(len(MenuOption.__members__), 6)
 
     def test_number_value(self):
         for name, expected in EXPECTED.items():

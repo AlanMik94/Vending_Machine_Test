@@ -1,67 +1,50 @@
-"""Tests for VendingMachine and handle_purchase."""
+import unittest
 
-import pytest
-
-from vending_machine.product import Product
-from vending_machine.purchase_result import InsufficientFunds, OutOfStock, Success
 from vending_machine.vending_machine import VendingMachine
-from vending_machine.menu_handler import handle_purchase
 
 
-class TestVendingMachinePurchase:
-    """Tests for VendingMachine.purchase return paths."""
+class VendingMachineTest(unittest.TestCase):
+    def test_initial_balance_is_zero(self):
+        vm = VendingMachine()
+        self.assertEqual(vm.balance, 0)
 
-    @pytest.fixture
-    def machine(self):
-        return VendingMachine()
+    def test_insert_money_increases_balance(self):
+        vm = VendingMachine()
+        vm.insert_money(100)
+        self.assertEqual(vm.balance, 100)
+        vm.insert_money(50)
+        self.assertEqual(vm.balance, 150)
 
-    def test_water_returns_success(self, machine):
-        result = machine.purchase(Product.WATER)
-        assert isinstance(result, Success)
-        assert result.product is Product.WATER
-        assert result.change == 0
+    def test_insert_money_zero_is_noop(self):
+        vm = VendingMachine()
+        vm.insert_money(100)
+        vm.insert_money(0)
+        self.assertEqual(vm.balance, 100)
 
-    def test_chips_returns_out_of_stock(self, machine):
-        result = machine.purchase(Product.CHIPS)
-        assert isinstance(result, OutOfStock)
-        assert result.product is Product.CHIPS
+    def test_insert_money_negative_raises_value_error(self):
+        vm = VendingMachine()
+        with self.assertRaises(ValueError):
+            vm.insert_money(-1)
 
-    def test_other_product_returns_insufficient_funds(self, machine):
-        result = machine.purchase(Product.COLA)
-        assert isinstance(result, InsufficientFunds)
-        assert result.product is Product.COLA
-        assert result.inserted == 0
+    def test_balance_returns_current_amount(self):
+        vm = VendingMachine()
+        vm.insert_money(200)
+        self.assertEqual(vm.balance, 200)
+
+    def test_collect_change_returns_balance_and_resets(self):
+        vm = VendingMachine()
+        vm.insert_money(75)
+        returned = vm.collect_change()
+        self.assertEqual(returned, 75)
+        self.assertEqual(vm.balance, 0)
+
+    def test_collect_change_after_reset_returns_zero(self):
+        vm = VendingMachine()
+        vm.insert_money(50)
+        vm.collect_change()
+        returned = vm.collect_change()
+        self.assertEqual(returned, 0)
 
 
-class TestHandlePurchase:
-    """Tests for handle_purchase branching on PurchaseResult variants."""
-
-    def test_water_prints_success_message(self, capfd):
-        machine = VendingMachine()
-        result = handle_purchase(machine, Product.WATER)
-
-        assert isinstance(result, Success)
-
-        captured = capfd.readouterr()
-        assert "Vended Water" in captured.out
-        assert "Change: 0¢" in captured.out
-
-    def test_chips_prints_out_of_stock_message(self, capfd):
-        machine = VendingMachine()
-        result = handle_purchase(machine, Product.CHIPS)
-
-        assert isinstance(result, OutOfStock)
-
-        captured = capfd.readouterr()
-        assert "Chips is out of stock." in captured.out
-
-    def test_cola_prints_shortfall_message(self, capfd):
-        machine = VendingMachine()
-        result = handle_purchase(machine, Product.COLA)
-
-        assert isinstance(result, InsufficientFunds)
-
-        captured = capfd.readouterr()
-        assert "Not enough money for Cola" in captured.out
-        assert "Inserted: 0¢" in captured.out
-        assert "Shortfall: 125¢" in captured.out
+if __name__ == "__main__":
+    unittest.main()

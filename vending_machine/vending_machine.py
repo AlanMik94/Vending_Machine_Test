@@ -1,31 +1,41 @@
-"""Vending machine implementation.
+"""Vending machine balance management.
 
-Provides the ``VendingMachine`` class with a ``purchase`` method that
-accepts a ``Product`` and returns a ``PurchaseResult`` variant.
+All prices and amounts are expressed as whole cents (``int``), never as floats.
 """
-
-from vending_machine.product import Product
-from vending_machine.purchase_result import InsufficientFunds, OutOfStock, PurchaseResult, Success
 
 
 class VendingMachine:
-    """A simple vending machine that can vend products."""
+    """A vending machine that manages inserted money as balance.
 
-    def purchase(self, product: Product) -> PurchaseResult:
-        """Attempt to vend *product*.
+    The internal balance is stored as an ``int`` representing whole cents.
+    """
 
-        Returns one of:
+    def __init__(self) -> None:
+        """Initialize the vending machine with a balance of zero."""
+        self._balance = 0
 
-        - ``Success`` — the product was vended successfully.
-        - ``InsufficientFunds`` — not enough money was inserted.
-        - ``OutOfStock`` — the product is out of stock.
+    @property
+    def balance(self) -> int:
+        """Current balance in whole cents."""
+        return self._balance
+
+    def insert_money(self, amount: int) -> None:
+        """Add ``amount`` to the balance.
+
+        Raises:
+            ValueError: If ``amount`` is negative.
         """
-        # Deterministic rule for demonstration:
-        #   WATER  -> Success
-        #   CHIPS  -> OutOfStock
-        #   everything else -> InsufficientFunds
-        if product is Product.CHIPS:
-            return OutOfStock(product=product)
-        if product is Product.WATER:
-            return Success(product=product, change=0)
-        return InsufficientFunds(product=product, inserted=0)
+        if amount < 0:
+            raise ValueError("amount must not be negative")
+        if amount > 0:
+            self._balance += amount
+
+    def collect_change(self) -> int:
+        """Return the current balance and reset it to zero.
+
+        Returns:
+            The balance before resetting, in whole cents.
+        """
+        current_balance = self._balance
+        self._balance = 0
+        return current_balance
