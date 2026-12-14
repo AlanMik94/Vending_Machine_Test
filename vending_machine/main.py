@@ -3,10 +3,11 @@
 import sys
 from typing import Optional
 
-from vending_machine.menu_option import MenuOption, display_products
-from vending_machine.vending_machine import VendingMachine, format_cents
+from vending_machine.display import display_products
+from vending_machine.menu_option import MenuOption
 from vending_machine.product import Product
 from vending_machine.slot import Slot
+from vending_machine.vending_machine import VendingMachine, format_cents
 from vending_machine import handlers
 
 
