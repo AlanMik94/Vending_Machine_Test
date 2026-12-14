@@ -29,6 +29,11 @@ class VendingMachine:
         """Current balance in whole cents."""
         return self._balance
 
+    @property
+    def slots(self) -> dict[Product, Slot]:
+        """Read-only access to the slot mapping."""
+        return self._slots
+
     def insert_money(self, amount: int) -> None:
         """Add ``amount`` to the balance.
 
@@ -71,7 +76,7 @@ class VendingMachine:
 
         # Successful purchase
         slot.decrement_quantity()
-        change = self._balance
+        change = self._balance - product.price
         self._balance = 0
         return Success(product, change)
 
