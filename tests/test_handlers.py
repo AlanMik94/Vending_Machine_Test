@@ -58,15 +58,15 @@ class TestHandleCheckBalance:
 
     def test_dollar_amount(self):
         machine = VendingMachine()
-        machine.balance = 125
+        machine.insert_money(125)
         assert handle_check_balance(machine) == "Balance: $1.25"
 
     def test_round_dollars(self):
         machine = VendingMachine()
-        machine.balance = 200
+        machine.insert_money(200)
         assert handle_check_balance(machine) == "Balance: $2.00"
 
     def test_large_balance(self):
         machine = VendingMachine()
-        machine.balance = 100000
+        machine.insert_money(100000)
         assert handle_check_balance(machine) == "Balance: $1000.00"
