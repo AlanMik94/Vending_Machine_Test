@@ -18,6 +18,7 @@ class MenuOption(Enum):
     INSERT_MONEY = (2, "Insert money")
     SELECT_PRODUCT = (3, "Select product")
     CANCEL = (4, "Cancel and return money")
+    CHECK_BALANCE = (5, "Check balance")
     EXIT = (0, "Exit")
 
     @property
