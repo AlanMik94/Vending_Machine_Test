@@ -40,9 +40,6 @@ class VendingMachineApp:
         On EXIT, cleans up the input reader and exits.
         """
         while True:
-            # In a real app this would read from self._input_reader.
-            # For now we just demonstrate the structure.
-            self._show_menu()
             choice = self._get_choice()
             if choice is None:
                 break
@@ -73,11 +70,23 @@ class VendingMachineApp:
         Returns:
             The integer choice, or None if EOF / error.
         """
-        try:
-            raw = input("Choose an option: ")
-            return int(raw)
-        except (EOFError, ValueError):
-            return None
+        while True:
+            self._show_menu()
+            raw = self._input_reader.readline()
+            if not raw:  # EOF — readline returns empty string
+                return None
+            raw = raw.strip()
+            try:
+                choice = int(raw)
+            except ValueError:
+                print("Error: invalid input")
+                continue
+            try:
+                MenuOption.from_number(choice)
+            except ValueError:
+                print("Error: invalid input")
+                continue
+            return choice
 
     def _cleanup(self) -> None:
         """Clean up resources (e.g. close the input reader)."""

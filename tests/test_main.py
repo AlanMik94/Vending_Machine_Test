@@ -40,5 +40,33 @@ class TestMain(unittest.TestCase):
         self.assertTrue(callable(main))
 
 
+class TestGetChoiceInvalidInput(unittest.TestCase):
+    def test_invalid_string_reprompts(self):
+        """Non-numeric input prints error and re-prompts."""
+        reader = io.StringIO("abc\n1\n")
+        app = VendingMachineApp(input_reader=reader)
+        with patch.object(app, '_show_menu'):
+            choice = app._get_choice()
+        self.assertEqual(choice, 1)
+
+    def test_unknown_option_reprompts(self):
+        """Unknown option (e.g. '9') prints error and re-prompts."""
+        reader = io.StringIO("9\n1\n")
+        app = VendingMachineApp(input_reader=reader)
+        with patch.object(app, '_show_menu'):
+            choice = app._get_choice()
+        self.assertEqual(choice, 1)
+
+
+class TestGetChoiceEOF(unittest.TestCase):
+    def test_eof_exits_cleanly(self):
+        """Empty input (EOF) returns None."""
+        reader = io.StringIO("")
+        app = VendingMachineApp(input_reader=reader)
+        with patch.object(app, '_show_menu'):
+            choice = app._get_choice()
+        self.assertIsNone(choice)
+
+
 if __name__ == "__main__":
     unittest.main()
